@@ -9,6 +9,10 @@ import {
 const nonBlankString = (maxLength = 50): fc.Arbitrary<string> =>
   fc.string({ minLength: 1, maxLength }).filter((s) => s.trim().length > 0);
 
+// A valid image URL string
+const validImageUrl = (): fc.Arbitrary<string> =>
+  fc.webUrl().filter((u) => u.length > 0);
+
 // Arbitrary for a fully VALID form (we'll corrupt it below)
 const validForm = (): fc.Arbitrary<ListingFormValues> =>
   fc.record({
@@ -24,7 +28,7 @@ const validForm = (): fc.Arbitrary<ListingFormValues> =>
       "Clothing",
       "Other",
     ),
-    imageFile: fc.constant(new File(["x"], "img.jpg", { type: "image/jpeg" })),
+    imageUrl: validImageUrl(),
   });
 
 /**
@@ -84,11 +88,11 @@ describe("validateListingForm property tests", () => {
     );
   });
 
-  it("null imageFile produces an imageFile error", () => {
+  it("empty imageUrl produces an imageUrl error", () => {
     fc.assert(
       fc.property(validForm(), (values) => {
-        const errors = validateListingForm({ ...values, imageFile: null });
-        expect(errors.imageFile).toBeDefined();
+        const errors = validateListingForm({ ...values, imageUrl: "" });
+        expect(errors.imageUrl).toBeDefined();
       }),
       { numRuns: 200 },
     );

@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { RefreshCw, Upload, X } from "lucide-react";
+import { Loader2, RefreshCw, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { supabase } from "@/lib/supabase";
 
 const ACCEPTED_MIME_TYPES = [
   "image/jpeg",
@@ -13,23 +14,55 @@ const ACCEPTED_MIME_TYPES = [
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
 
 export interface ImageUploaderProps {
-  onFileChange: (file: File | null) => void;
+  onFileChange: (url: string | null) => void;
   error?: string;
 }
 
 export function ImageUploader({ onFileChange, error }: ImageUploaderProps) {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [localError, setLocalError] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // Revoke object URL when previewUrl changes or component unmounts
+  // No object URLs to revoke anymore (previewUrl is now a remote URL),
+  // but keep the effect in case we ever fall back to a blob URL.
   useEffect(() => {
     return () => {
-      if (previewUrl) {
+      if (previewUrl && previewUrl.startsWith("blob:")) {
         URL.revokeObjectURL(previewUrl);
       }
     };
   }, [previewUrl]);
+
+  async function handleFileAccepted(file: File) {
+    setUploading(true);
+    setUploadError(null);
+
+    const fileExt = file.name.split(".").pop();
+    const fileName = `${crypto.randomUUID()}.${fileExt}`;
+    const filePath = `listings/${fileName}`;
+
+    const { error: storageError } = await supabase.storage
+      .from("product-images")
+      .upload(filePath, file, { upsert: false });
+
+    if (storageError) {
+      setUploadError("Failed to upload image. Please try again.");
+      setUploading(false);
+      onFileChange(null);
+      return;
+    }
+
+    const { data: urlData } = supabase.storage
+      .from("product-images")
+      .getPublicUrl(filePath);
+
+    const publicUrl = urlData.publicUrl;
+    setPreviewUrl(publicUrl);
+    onFileChange(publicUrl);
+    setUploading(false);
+  }
 
   function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0] ?? null;
@@ -55,11 +88,8 @@ export function ImageUploader({ onFileChange, error }: ImageUploaderProps) {
       return;
     }
 
-    const url = URL.createObjectURL(file);
-    // Phase 2: replace with supabase.storage.upload()
-    setPreviewUrl(url);
-    onFileChange(file);
     setLocalError(null);
+    handleFileAccepted(file);
   }
 
   function handleReplace() {
@@ -67,15 +97,16 @@ export function ImageUploader({ onFileChange, error }: ImageUploaderProps) {
   }
 
   function handleRemove() {
-    if (previewUrl) {
+    if (previewUrl && previewUrl.startsWith("blob:")) {
       URL.revokeObjectURL(previewUrl);
     }
     setPreviewUrl(null);
     setLocalError(null);
+    setUploadError(null);
     onFileChange(null);
   }
 
-  const displayError = error ?? localError;
+  const displayError = error ?? uploadError ?? localError;
 
   return (
     <div>
@@ -86,10 +117,11 @@ export function ImageUploader({ onFileChange, error }: ImageUploaderProps) {
         accept="image/*"
         className="hidden"
         onChange={handleFileSelect}
+        disabled={uploading}
         aria-hidden="true"
       />
 
-      {previewUrl ? (
+      {previewUrl && !uploading ? (
         /* Preview state */
         <div>
           <img
@@ -120,31 +152,45 @@ export function ImageUploader({ onFileChange, error }: ImageUploaderProps) {
           </div>
         </div>
       ) : (
-        /* Empty / drop-zone state */
+        /* Empty / uploading / drop-zone state */
         <label
           className="block border-2 border-dashed border-border-color rounded-xl p-8 text-center cursor-pointer hover:border-primary hover:bg-light-blue transition-colors"
-          onClick={() => inputRef.current?.click()}
+          onClick={() => !uploading && inputRef.current?.click()}
           role="button"
           tabIndex={0}
           onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
+            if (!uploading && (e.key === "Enter" || e.key === " ")) {
               e.preventDefault();
               inputRef.current?.click();
             }
           }}
-          aria-label="Upload product image"
+          aria-label={uploading ? "Uploading image" : "Upload product image"}
+          aria-disabled={uploading}
         >
-          <Upload
-            size={32}
-            className="mx-auto text-secondary-text mb-3"
-            aria-hidden="true"
-          />
-          <p className="text-main-text font-medium">
-            Click to upload or drag and drop
-          </p>
-          <p className="text-secondary-text text-sm mt-1">
-            JPEG, PNG, WebP, GIF up to 5MB
-          </p>
+          {uploading ? (
+            <>
+              <Loader2
+                size={32}
+                className="text-primary animate-spin mx-auto mb-2"
+                aria-hidden="true"
+              />
+              <p className="text-main-text font-medium">Uploading...</p>
+            </>
+          ) : (
+            <>
+              <Upload
+                size={32}
+                className="mx-auto text-secondary-text mb-3"
+                aria-hidden="true"
+              />
+              <p className="text-main-text font-medium">
+                Click to upload or drag and drop
+              </p>
+              <p className="text-secondary-text text-sm mt-1">
+                JPEG, PNG, WebP, GIF up to 5MB
+              </p>
+            </>
+          )}
         </label>
       )}
 

@@ -9,7 +9,7 @@ import {
   validateMessageForm,
   type MessageFormErrors,
 } from "@/lib/validateMessageForm";
-import type { SellerMessage } from "@/types/message";
+import { supabase } from "@/lib/supabase";
 
 interface Props {
   listingId: string;
@@ -22,18 +22,23 @@ export function MessageSellerForm({ listingId }: Props) {
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState<MessageFormErrors>({});
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
 
   function handleClose() {
     setSubmitted(false);
     setErrors({});
+    setSendError(null);
     setBuyerName("");
     setBuyerEmail("");
     setMessage("");
     setIsOpen(false);
   }
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    setSendError(null);
+
     const validationErrors = validateMessageForm({
       buyerName,
       buyerEmail,
@@ -43,17 +48,25 @@ export function MessageSellerForm({ listingId }: Props) {
       setErrors(validationErrors);
       return;
     }
-    const msg: SellerMessage = {
-      id: crypto.randomUUID(),
-      listing_id: listingId,
-      buyer_name: buyerName.trim(),
-      buyer_email: buyerEmail.trim(),
-      message: message.trim(),
-      created_at: new Date().toISOString(),
-    };
-    console.log("Message ready for submission:", msg);
-    // Phase 2: await supabase.from("messages").insert(msg)
-    setSubmitted(true);
+
+    setSending(true);
+    try {
+      const msg = {
+        listing_id: listingId,
+        buyer_name: buyerName.trim(),
+        buyer_email: buyerEmail.trim(),
+        message: message.trim(),
+      };
+
+      const { error } = await supabase.from("messages").insert(msg);
+      if (error) throw error;
+
+      setSubmitted(true);
+    } catch {
+      setSendError("Failed to send message. Please try again.");
+    } finally {
+      setSending(false);
+    }
   }
 
   useEffect(() => {
@@ -156,9 +169,23 @@ export function MessageSellerForm({ listingId }: Props) {
                   placeholder="Hi, I'm interested in this item..."
                   rows={4}
                 />
-                <Button type="submit" variant="primary" className="w-full">
-                  Send Message
+                <Button
+                  type="submit"
+                  variant="primary"
+                  className="w-full"
+                  loading={sending}
+                  disabled={sending}
+                >
+                  {sending ? "Sending..." : "Send Message"}
                 </Button>
+                {sendError && (
+                  <p
+                    className="text-error text-sm text-center mt-2"
+                    role="alert"
+                  >
+                    {sendError}
+                  </p>
+                )}
               </form>
             )}
           </div>

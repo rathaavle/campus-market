@@ -11,7 +11,7 @@ import {
   validateListingForm,
   ListingFormErrors,
 } from "@/lib/validateListingForm";
-import { Listing } from "@/types/listing";
+import { supabase } from "@/lib/supabase";
 
 const CATEGORY_OPTIONS = [
   { value: "Books", label: "Books" },
@@ -28,9 +28,11 @@ export function ListingForm() {
   const [price, setPrice] = useState("");
   const [sellerEmail, setSellerEmail] = useState("");
   const [category, setCategory] = useState("");
-  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imageUrl, setImageUrl] = useState("");
   const [errors, setErrors] = useState<ListingFormErrors>({});
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   function resetForm() {
     setTitle("");
@@ -38,40 +40,52 @@ export function ListingForm() {
     setPrice("");
     setSellerEmail("");
     setCategory("");
-    setImageFile(null);
+    setImageUrl("");
     setErrors({});
     setSubmitted(false);
+    setSubmitting(false);
+    setSubmitError(null);
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError(null);
+
     const values = {
       title,
       description,
       price,
       sellerEmail,
       category,
-      imageFile,
+      imageUrl,
     };
     const validationErrors = validateListingForm(values);
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       return;
     }
-    const listing: Listing = {
-      id: crypto.randomUUID(),
-      title: title.trim(),
-      description: description.trim(),
-      price: Number(price),
-      image_url: imageFile ? URL.createObjectURL(imageFile) : "",
-      category: category as Listing["category"],
-      seller_email: sellerEmail.trim(),
-      seller_name: sellerEmail.split("@")[0],
-      created_at: new Date().toISOString(),
-    };
-    console.log("Listing ready for submission:", listing);
-    // Phase 2: await supabase.from("listings").insert(listing)
-    setSubmitted(true);
+
+    setSubmitting(true);
+    try {
+      const listing = {
+        title: title.trim(),
+        description: description.trim(),
+        price: Number(price),
+        image_url: imageUrl,
+        category,
+        seller_email: sellerEmail.trim(),
+        seller_name: sellerEmail.split("@")[0],
+      };
+
+      const { error } = await supabase.from("listings").insert(listing);
+      if (error) throw error;
+
+      setSubmitted(true);
+    } catch {
+      setSubmitError("Failed to publish listing. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   if (submitted) {
@@ -86,7 +100,7 @@ export function ListingForm() {
           Listing Published!
         </h2>
         <p className="text-secondary-text mb-6">
-          Your item has been listed for this session.
+          Your item has been listed successfully.
         </p>
         <Button variant="primary" onClick={resetForm}>
           Post Another Item
@@ -98,8 +112,8 @@ export function ListingForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <ImageUploader
-        onFileChange={(f) => setImageFile(f)}
-        error={errors.imageFile}
+        onFileChange={(url) => setImageUrl(url ?? "")}
+        error={errors.imageUrl}
       />
 
       <Input
@@ -152,9 +166,22 @@ export function ListingForm() {
         placeholder="Select a category"
       />
 
-      <Button type="submit" variant="primary" size="lg" className="w-full">
-        Publish Listing
+      <Button
+        type="submit"
+        variant="primary"
+        size="lg"
+        className="w-full"
+        loading={submitting}
+        disabled={submitting}
+      >
+        {submitting ? "Publishing..." : "Publish Listing"}
       </Button>
+
+      {submitError && (
+        <p className="text-error text-sm text-center mt-2" role="alert">
+          {submitError}
+        </p>
+      )}
     </form>
   );
 }
