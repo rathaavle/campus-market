@@ -11,8 +11,37 @@ interface Props {
 
 export default async function ListingPage({ params }: Props) {
   const { id } = await params;
-  const listing = await getListingById(id);
 
+  let listing = null;
+  let fetchError = false;
+
+  try {
+    listing = await getListingById(id);
+  } catch {
+    fetchError = true;
+  }
+
+  // Error state (Supabase unreachable or unexpected error)
+  if (fetchError) {
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-16 text-center">
+        <h1 className="text-2xl font-bold text-main-text mb-4">
+          Something went wrong
+        </h1>
+        <p className="text-secondary-text mb-8">
+          We couldn&apos;t load this listing. Please try again later.
+        </p>
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 px-6 py-2.5 bg-primary text-white rounded-lg hover:bg-dark-blue transition-colors font-medium"
+        >
+          <ArrowLeft size={16} aria-hidden="true" /> Back to Marketplace
+        </Link>
+      </div>
+    );
+  }
+
+  // Not found state
   if (!listing) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-16 text-center">
@@ -33,25 +62,19 @@ export default async function ListingPage({ params }: Props) {
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
-      {/* Back link */}
       <Link
         href="/"
         className="inline-flex items-center gap-2 text-secondary-text hover:text-primary transition-colors mb-6 group"
       >
         <ArrowLeft
           size={16}
-          className="group-hover:-translate-x-1 transition-transform"
           aria-hidden="true"
+          className="group-hover:-translate-x-1 transition-transform"
         />
         Back to Marketplace
       </Link>
-
-      {/* Two-column layout */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Left: image + details */}
         <ListingDetails listing={listing} />
-
-        {/* Right: seller info + message form */}
         <div className="space-y-6">
           <SellerInfo listing={listing} />
           <MessageSellerForm listingId={listing.id} />

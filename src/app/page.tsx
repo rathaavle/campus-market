@@ -6,18 +6,29 @@ import { getAllListings, filterListings } from "@/lib/listingsService";
 import HeroSection from "@/components/marketplace/HeroSection";
 import CategoryTabs from "@/components/marketplace/CategoryTabs";
 import ProductGrid from "@/components/marketplace/ProductGrid";
+import ProductGridSkeleton from "@/components/marketplace/ProductGridSkeleton";
 import EmptyState from "@/components/marketplace/EmptyState";
 
 export default function Home() {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [activeCategory, setActiveCategory] = useState<Category>("All");
   const [listings, setListings] = useState<Listing[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
+    setLoading(true);
+    setFetchError(null);
     getAllListings()
       .then(setListings)
-      .catch(() => setListings([]));
-  }, []);
+      .catch(() => setFetchError("Could not load listings. Please try again."))
+      .finally(() => setLoading(false));
+  }, [retryCount]);
+
+  function retry() {
+    setRetryCount((c) => c + 1);
+  }
 
   const filteredListings = useMemo(
     () => filterListings(listings, searchQuery, activeCategory),
@@ -51,7 +62,19 @@ export default function Home() {
             onCategoryChange={setActiveCategory}
           />
         </div>
-        {filteredListings.length > 0 ? (
+        {fetchError ? (
+          <div className="text-center py-16">
+            <p className="text-error font-medium mb-4">{fetchError}</p>
+            <button
+              onClick={retry}
+              className="px-6 py-2 bg-primary text-white rounded-lg hover:bg-dark-blue transition-colors"
+            >
+              Try Again
+            </button>
+          </div>
+        ) : loading ? (
+          <ProductGridSkeleton count={8} />
+        ) : filteredListings.length > 0 ? (
           <ProductGrid listings={filteredListings} />
         ) : (
           <EmptyState
