@@ -45,7 +45,14 @@ export function ListingForm() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const values = { title, description, price, sellerEmail, category, imageFile };
+    const values = {
+      title,
+      description,
+      price,
+      sellerEmail,
+      category,
+      imageFile,
+    };
     const validationErrors = validateListingForm(values);
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
@@ -70,7 +77,11 @@ export function ListingForm() {
   if (submitted) {
     return (
       <div className="text-center py-12">
-        <CheckCircle size={64} className="text-success mx-auto mb-4" />
+        <CheckCircle
+          size={64}
+          className="text-success mx-auto mb-4"
+          aria-hidden="true"
+        />
         <h2 className="text-2xl font-bold text-main-text mb-2">
           Listing Published!
         </h2>

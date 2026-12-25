@@ -8,7 +8,11 @@ interface EmptyStateProps {
 export default function EmptyState({ hasFilters }: EmptyStateProps) {
   return (
     <div className="flex flex-col items-center justify-center py-20 text-center">
-      <SearchX size={64} className="text-secondary-text mb-4" />
+      <SearchX
+        size={64}
+        className="text-secondary-text mb-4"
+        aria-hidden="true"
+      />
       {hasFilters ? (
         <>
           <h2 className="text-xl font-semibold text-main-text">

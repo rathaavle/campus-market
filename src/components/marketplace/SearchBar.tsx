@@ -7,14 +7,18 @@ interface SearchBarProps {
   className?: string;
 }
 
-export default function SearchBar({ value, onChange, className }: SearchBarProps) {
+export default function SearchBar({
+  value,
+  onChange,
+  className,
+}: SearchBarProps) {
   return (
     <div className={cn("relative", className)}>
       <label className="sr-only" htmlFor="search-input">
         Search listings
       </label>
       <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center">
-        <Search size={18} className="text-secondary-text" />
+        <Search size={18} className="text-secondary-text" aria-hidden="true" />
       </span>
       <input
         id="search-input"
@@ -31,7 +35,7 @@ export default function SearchBar({ value, onChange, className }: SearchBarProps
           onClick={() => onChange("")}
           className="absolute inset-y-0 right-3 flex items-center text-secondary-text hover:text-main-text transition-colors"
         >
-          <X size={18} />
+          <X size={18} aria-hidden="true" />
         </button>
       )}
     </div>

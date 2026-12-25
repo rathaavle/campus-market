@@ -11,7 +11,8 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 const variantClasses: Record<NonNullable<ButtonProps["variant"]>, string> = {
   primary: "bg-primary text-white hover:bg-dark-blue",
   secondary: "bg-light-blue text-primary hover:bg-blue-100",
-  ghost: "bg-transparent text-primary hover:bg-light-blue border border-primary",
+  ghost:
+    "bg-transparent text-primary hover:bg-light-blue border border-primary",
 };
 
 const sizeClasses: Record<NonNullable<ButtonProps["size"]>, string> = {
@@ -38,11 +39,13 @@ export function Button({
         "disabled:opacity-50 disabled:cursor-not-allowed",
         variantClasses[variant],
         sizeClasses[size],
-        className
+        className,
       )}
       {...props}
     >
-      {loading && <Loader2 className="animate-spin" size={16} />}
+      {loading && (
+        <Loader2 className="animate-spin" size={16} aria-hidden="true" />
+      )}
       {children}
     </button>
   );

@@ -104,7 +104,7 @@ export function ImageUploader({ onFileChange, error }: ImageUploaderProps) {
               size="sm"
               onClick={handleReplace}
             >
-              <RefreshCw size={16} />
+              <RefreshCw size={16} aria-hidden="true" />
               Replace
             </Button>
             <Button
@@ -114,7 +114,7 @@ export function ImageUploader({ onFileChange, error }: ImageUploaderProps) {
               onClick={handleRemove}
               className="text-error border-error hover:bg-red-50"
             >
-              <X size={16} />
+              <X size={16} aria-hidden="true" />
               Remove
             </Button>
           </div>
@@ -132,9 +132,13 @@ export function ImageUploader({ onFileChange, error }: ImageUploaderProps) {
               inputRef.current?.click();
             }
           }}
-          aria-label="Upload image"
+          aria-label="Upload product image"
         >
-          <Upload size={32} className="mx-auto text-secondary-text mb-3" />
+          <Upload
+            size={32}
+            className="mx-auto text-secondary-text mb-3"
+            aria-hidden="true"
+          />
           <p className="text-main-text font-medium">
             Click to upload or drag and drop
           </p>

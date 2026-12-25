@@ -33,19 +33,31 @@ export default function ProductCard({ listing }: ProductCardProps) {
             {listing.category}
           </span>
           <div className="flex items-center gap-1.5 mt-1">
-            <User size={12} className="text-secondary-text" />
+            <User
+              size={12}
+              className="text-secondary-text"
+              aria-hidden="true"
+            />
             <span className="text-secondary-text text-xs">
               {listing.seller_name}
             </span>
           </div>
           <div className="flex items-center gap-1.5 mt-1">
-            <MapPin size={12} className="text-secondary-text" />
+            <MapPin
+              size={12}
+              className="text-secondary-text"
+              aria-hidden="true"
+            />
             <span className="text-secondary-text text-xs">
               Universitas Indonesia
             </span>
           </div>
           <div className="flex items-center gap-1.5 mt-1">
-            <Clock size={12} className="text-secondary-text" />
+            <Clock
+              size={12}
+              className="text-secondary-text"
+              aria-hidden="true"
+            />
             <span className="text-secondary-text text-xs">
               {relativeDate(listing.created_at)}
             </span>

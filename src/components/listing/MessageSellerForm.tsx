@@ -34,7 +34,11 @@ export function MessageSellerForm({ listingId }: Props) {
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const validationErrors = validateMessageForm({ buyerName, buyerEmail, message });
+    const validationErrors = validateMessageForm({
+      buyerName,
+      buyerEmail,
+      message,
+    });
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       return;
@@ -98,21 +102,29 @@ export function MessageSellerForm({ listingId }: Props) {
                 aria-label="Close dialog"
                 className="text-secondary-text hover:text-main-text"
               >
-                <X size={20} />
+                <X size={20} aria-hidden="true" />
               </button>
             </div>
 
             {/* Success state */}
             {submitted ? (
               <div className="text-center py-6">
-                <CheckCircle size={48} className="text-success mx-auto mb-3" />
+                <CheckCircle
+                  size={48}
+                  className="text-success mx-auto mb-3"
+                  aria-hidden="true"
+                />
                 <h3 className="font-semibold text-main-text mb-1">
                   Message Sent!
                 </h3>
                 <p className="text-secondary-text text-sm">
                   Your message has been recorded for this session.
                 </p>
-                <Button variant="secondary" className="mt-4" onClick={handleClose}>
+                <Button
+                  variant="secondary"
+                  className="mt-4"
+                  onClick={handleClose}
+                >
                   Close
                 </Button>
               </div>

@@ -18,12 +18,14 @@ export default function SellerInfo({ listing }: SellerInfoProps) {
 
   return (
     <div className="bg-surface border border-border-color rounded-xl p-6 space-y-4">
-      <h2 className="text-lg font-semibold text-main-text">Seller Information</h2>
+      <h2 className="text-lg font-semibold text-main-text">
+        Seller Information
+      </h2>
 
       {/* Seller name */}
       <div className="flex items-center gap-3">
         <div className="w-10 h-10 bg-light-blue rounded-full flex items-center justify-center">
-          <User size={20} className="text-primary" />
+          <User size={20} className="text-primary" aria-hidden="true" />
         </div>
         <div>
           <p className="font-medium text-main-text">{listing.seller_name}</p>
@@ -33,21 +35,22 @@ export default function SellerInfo({ listing }: SellerInfoProps) {
 
       {/* Email with reveal toggle */}
       <div className="flex items-center gap-2">
-        <Mail size={16} className="text-secondary-text" />
+        <Mail size={16} className="text-secondary-text" aria-hidden="true" />
         <span className="text-sm text-main-text">
           {showEmail ? listing.seller_email : maskEmail(listing.seller_email)}
         </span>
         <button
           onClick={() => setShowEmail(!showEmail)}
+          aria-label={showEmail ? "Hide seller email" : "Show seller email"}
           className="text-primary text-xs hover:underline flex items-center gap-1"
         >
           {showEmail ? (
             <>
-              <EyeOff size={12} /> Hide
+              <EyeOff size={12} aria-hidden="true" /> Hide
             </>
           ) : (
             <>
-              <Eye size={12} /> Show email
+              <Eye size={12} aria-hidden="true" /> Show email
             </>
           )}
         </button>
@@ -55,7 +58,11 @@ export default function SellerInfo({ listing }: SellerInfoProps) {
 
       {/* Listing date */}
       <div className="flex items-center gap-2">
-        <Calendar size={16} className="text-secondary-text" />
+        <Calendar
+          size={16}
+          className="text-secondary-text"
+          aria-hidden="true"
+        />
         <span className="text-sm text-secondary-text">
           Listed on{" "}
           {new Date(listing.created_at).toLocaleDateString("id-ID", {
