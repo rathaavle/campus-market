@@ -34,15 +34,19 @@ export default function SellerInfo({ listing }: SellerInfoProps) {
       </div>
 
       {/* Email with reveal toggle */}
-      <div className="flex items-center gap-2">
-        <Mail size={16} className="text-secondary-text" aria-hidden="true" />
-        <span className="text-sm text-main-text">
+      <div className="flex items-start gap-2 flex-wrap">
+        <Mail
+          size={16}
+          className="text-secondary-text shrink-0 mt-0.5"
+          aria-hidden="true"
+        />
+        <span className="text-sm text-main-text break-all min-w-0">
           {showEmail ? listing.seller_email : maskEmail(listing.seller_email)}
         </span>
         <button
           onClick={() => setShowEmail(!showEmail)}
           aria-label={showEmail ? "Hide seller email" : "Show seller email"}
-          className="text-primary text-xs hover:underline flex items-center gap-1"
+          className="text-primary text-xs hover:underline flex items-center gap-1 shrink-0"
         >
           {showEmail ? (
             <>

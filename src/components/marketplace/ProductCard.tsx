@@ -11,7 +11,10 @@ interface ProductCardProps {
 
 export default function ProductCard({ listing }: ProductCardProps) {
   return (
-    <Link href={"/listing/" + listing.id} className="block">
+    <Link
+      href={"/listing/" + listing.id}
+      className="block overflow-hidden rounded-xl"
+    >
       <div className="bg-surface rounded-xl overflow-hidden shadow-sm hover:shadow-md hover:scale-[1.02] transition-all duration-200 border border-border-color">
         <div className="relative aspect-square">
           <Image
