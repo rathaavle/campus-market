@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useMemo, useRef } from "react";
-import { Category } from "@/types/listing";
+import { useState, useMemo, useRef, useEffect } from "react";
+import { Category, Listing } from "@/types/listing";
 import { getAllListings, filterListings } from "@/lib/listingsService";
 import HeroSection from "@/components/marketplace/HeroSection";
 import CategoryTabs from "@/components/marketplace/CategoryTabs";
@@ -11,10 +11,17 @@ import EmptyState from "@/components/marketplace/EmptyState";
 export default function Home() {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [activeCategory, setActiveCategory] = useState<Category>("All");
+  const [listings, setListings] = useState<Listing[]>([]);
+
+  useEffect(() => {
+    getAllListings()
+      .then(setListings)
+      .catch(() => setListings([]));
+  }, []);
 
   const filteredListings = useMemo(
-    () => filterListings(getAllListings(), searchQuery, activeCategory),
-    [searchQuery, activeCategory],
+    () => filterListings(listings, searchQuery, activeCategory),
+    [listings, searchQuery, activeCategory],
   );
 
   const listingsSectionRef = useRef<HTMLElement>(null);

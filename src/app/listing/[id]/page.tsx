@@ -11,7 +11,7 @@ interface Props {
 
 export default async function ListingPage({ params }: Props) {
   const { id } = await params;
-  const listing = getListingById(id);
+  const listing = await getListingById(id);
 
   if (!listing) {
     return (
