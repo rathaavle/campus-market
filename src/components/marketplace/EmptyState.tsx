@@ -11,15 +11,19 @@ export default function EmptyState({ hasFilters }: EmptyStateProps) {
       <SearchX size={64} className="text-secondary-text mb-4" />
       {hasFilters ? (
         <>
-          <h2 className="text-xl font-semibold">No listings found</h2>
-          <p className="mt-2 text-secondary-text">
+          <h2 className="text-xl font-semibold text-main-text">
+            No listings found
+          </h2>
+          <p className="text-secondary-text mt-2">
             Try a different search or category filter.
           </p>
         </>
       ) : (
         <>
-          <h2 className="text-xl font-semibold">No listings yet</h2>
-          <p className="mt-2 text-secondary-text">
+          <h2 className="text-xl font-semibold text-main-text">
+            No listings yet
+          </h2>
+          <p className="text-secondary-text mt-2">
             Be the first to sell something on Campus Market!
           </p>
         </>

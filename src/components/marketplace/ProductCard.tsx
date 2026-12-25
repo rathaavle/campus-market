@@ -11,8 +11,8 @@ interface ProductCardProps {
 
 export default function ProductCard({ listing }: ProductCardProps) {
   return (
-    <Link href={"/listing/" + listing.id}>
-      <div className="bg-surface rounded-xl overflow-hidden shadow-sm hover:shadow-md hover:scale-[1.02] transition-all duration-200 cursor-pointer border border-border-color">
+    <Link href={"/listing/" + listing.id} className="block">
+      <div className="bg-surface rounded-xl overflow-hidden shadow-sm hover:shadow-md hover:scale-[1.02] transition-all duration-200 border border-border-color">
         <div className="relative aspect-square">
           <Image
             src={listing.image_url}
@@ -32,17 +32,23 @@ export default function ProductCard({ listing }: ProductCardProps) {
           <span className="inline-block bg-light-blue text-primary text-xs px-2 py-0.5 rounded-full mb-3">
             {listing.category}
           </span>
-          <div className="flex items-center gap-1 mb-1">
-            <User size={14} className="text-secondary-text" />
-            <span className="text-secondary-text text-xs">{listing.seller_name}</span>
+          <div className="flex items-center gap-1.5 mt-1">
+            <User size={12} className="text-secondary-text" />
+            <span className="text-secondary-text text-xs">
+              {listing.seller_name}
+            </span>
           </div>
-          <div className="flex items-center gap-1 mb-1">
-            <MapPin size={14} className="text-secondary-text" />
-            <span className="text-secondary-text text-xs">Universitas Indonesia</span>
+          <div className="flex items-center gap-1.5 mt-1">
+            <MapPin size={12} className="text-secondary-text" />
+            <span className="text-secondary-text text-xs">
+              Universitas Indonesia
+            </span>
           </div>
-          <div className="flex items-center gap-1">
-            <Clock size={14} className="text-secondary-text" />
-            <span className="text-secondary-text text-xs">{relativeDate(listing.created_at)}</span>
+          <div className="flex items-center gap-1.5 mt-1">
+            <Clock size={12} className="text-secondary-text" />
+            <span className="text-secondary-text text-xs">
+              {relativeDate(listing.created_at)}
+            </span>
           </div>
         </div>
       </div>

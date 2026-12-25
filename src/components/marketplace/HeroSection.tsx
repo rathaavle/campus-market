@@ -1,5 +1,5 @@
-import { Button } from "@/components/ui/Button";
 import SearchBar from "@/components/marketplace/SearchBar";
+import Button from "@/components/ui/Button";
 
 interface HeroSectionProps {
   searchQuery: string;
@@ -15,18 +15,18 @@ export default function HeroSection({
   return (
     <section className="bg-primary py-16 md:py-24">
       <div className="max-w-4xl mx-auto px-4 text-center">
-        <h1 className="text-3xl md:text-5xl font-bold text-white mb-4">
+        <h1 className="text-3xl md:text-5xl font-bold text-white">
           Find your next favorite thing.
         </h1>
-        <p className="text-light-blue text-lg md:text-xl mb-8">
+        <p className="text-light-blue md:text-xl mt-4 mb-8">
           Buy, sell, and discover great finds around your campus.
         </p>
         <SearchBar
           value={searchQuery}
           onChange={onSearchChange}
-          className="mb-6 max-w-xl mx-auto"
+          className="max-w-xl mx-auto mb-6"
         />
-        <Button variant="secondary" onClick={onExploreClick}>
+        <Button variant="secondary" size="lg" onClick={onExploreClick}>
           Explore Marketplace
         </Button>
       </div>
