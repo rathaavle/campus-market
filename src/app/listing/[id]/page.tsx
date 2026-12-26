@@ -4,6 +4,8 @@ import { getListingById } from "@/lib/listingsService";
 import ListingDetails from "@/components/listing/ListingDetails";
 import SellerInfo from "@/components/listing/SellerInfo";
 import MessageSellerForm from "@/components/listing/MessageSellerForm";
+import BuyNowButton from "@/components/listing/BuyNowButton";
+import StripeConnectButton from "@/components/listing/StripeConnectButton";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -77,6 +79,41 @@ export default async function ListingPage({ params }: Props) {
         <ListingDetails listing={listing} />
         <div className="space-y-6">
           <SellerInfo listing={listing} />
+
+          {/* Buy Now — only if seller has connected Stripe and item not sold */}
+          {listing.stripe_account_id && (
+            <BuyNowButton
+              listingId={listing.id}
+              isSold={listing.is_sold ?? false}
+            />
+          )}
+
+          {/* Connect Stripe — shown to the seller (email match hint) */}
+          <div className="bg-surface border border-border-color rounded-xl p-6">
+            <h3 className="font-semibold text-main-text mb-3">
+              Seller Payments
+            </h3>
+            {listing.stripe_account_id ? (
+              <StripeConnectButton
+                sellerEmail={listing.seller_email}
+                listingId={listing.id}
+                isConnected={true}
+              />
+            ) : (
+              <div className="space-y-3">
+                <p className="text-secondary-text text-sm">
+                  Are you the seller? Connect Stripe to accept payments for this
+                  listing.
+                </p>
+                <StripeConnectButton
+                  sellerEmail={listing.seller_email}
+                  listingId={listing.id}
+                  isConnected={false}
+                />
+              </div>
+            )}
+          </div>
+
           <MessageSellerForm listingId={listing.id} />
         </div>
       </div>

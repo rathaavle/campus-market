@@ -24,6 +24,13 @@ export default function ProductCard({ listing }: ProductCardProps) {
             className="object-cover"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
           />
+          {listing.is_sold && (
+            <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+              <span className="bg-white text-main-text font-bold px-4 py-1.5 rounded-full text-sm uppercase tracking-wide">
+                Sold
+              </span>
+            </div>
+          )}
         </div>
         <div className="p-4">
           <h3 className="font-semibold text-main-text text-sm line-clamp-2 mb-1">

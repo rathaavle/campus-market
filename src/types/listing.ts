@@ -19,4 +19,8 @@ export interface Listing {
   seller_name: string;
   /** ISO 8601 date string */
   created_at: string;
+  /** Stripe Connect account ID — set after seller onboarding */
+  stripe_account_id?: string | null;
+  /** True after a successful purchase */
+  is_sold?: boolean;
 }
